@@ -356,8 +356,8 @@ public class AudiobookTagHandlerTests
     }
 
     // Note: ATL (7.16.0) treats an unrecognized/garbage file as a generic "Unknown" format
-    // with AudioFormat.Readable == true and AudioFormat.ID == 0 (not -1), rather than failing
-    // to read it outright. AudiobookTagHandler's `!track.AudioFormat.Readable || ID == -1`
+    // with AudioFormat.Readable == true and AudioFormat.MainID == 0 (not -1), rather than failing
+    // to read it outright. AudiobookTagHandler's `!track.AudioFormat.Readable || MainID == -1`
     // guard is therefore only reachable for a narrower class of failures than "any malformed
     // file" - garbage content alone does not trip it, and Parse/Save instead complete with a
     // near-empty/default result. These tests document that actual (graceful, non-throwing)

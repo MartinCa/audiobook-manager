@@ -29,6 +29,14 @@ public static class TrackSpecialTagExtensions
         { SpecialTagField.Mp4SeriesPart, "SERIES-PART" }
     };
 
+    // ATL 7.22 appends the codec to the format name ("MPEG-4 Part 14 / AAC-LC"), where earlier
+    // versions reported just "MPEG-4 Part 14". An exact match silently stopped recognizing every
+    // m4b (series, subtitle, ASIN... all fell into the non-MP4 branch), so match the prefix.
+    private static bool IsMp4(Track track)
+    {
+        return track.AudioFormat.Name.StartsWith(mp4Name, StringComparison.Ordinal);
+    }
+
     public static string? ReadSpecialTag(this Track track, SpecialTagField field)
     {
         var map = GetSpecialTagFieldMap(track);
@@ -78,7 +86,7 @@ public static class TrackSpecialTagExtensions
         // Assigning null to a raw Track string property is a silent no-op in ATL, so a part that is
         // cleared (or non-numeric, which Movement Part cannot hold) has to be written as "" or the
         // previous Movement Part survives and GetSeriesPart falls back to it.
-        if (track.AudioFormat.Name == mp4Name)
+        if (IsMp4(track))
         {
             var regexMatch = _mp4SeriesPartRegex.Match(seriesPart ?? "");
             // Actually stored in Movement Part
@@ -92,7 +100,7 @@ public static class TrackSpecialTagExtensions
 
     public static string? GetSeries(this Track track)
     {
-        if (track.AudioFormat.Name == mp4Name)
+        if (IsMp4(track))
         {
             // Prefer the custom iTunes SERIES tag, but fall back to the standard
             // SeriesTitle field (©mvn) for files tagged by external tools like Audiobookshelf
@@ -105,7 +113,7 @@ public static class TrackSpecialTagExtensions
 
     public static string? GetSeriesPart(this Track track)
     {
-        if (track.AudioFormat.Name == mp4Name)
+        if (IsMp4(track))
         {
             // Prefer the custom iTunes SERIES-PART tag, but fall back to the standard
             // Movement Part field (©mvi) for files tagged by external tools like Audiobookshelf
@@ -128,10 +136,6 @@ public static class TrackSpecialTagExtensions
 
     private static Dictionary<SpecialTagField, string> GetSpecialTagFieldMap(Track track)
     {
-        return track.AudioFormat.Name switch
-        {
-            mp4Name => _mp4Map,
-            _ => _emptyMap
-        };
+        return IsMp4(track) ? _mp4Map : _emptyMap;
     }
 }

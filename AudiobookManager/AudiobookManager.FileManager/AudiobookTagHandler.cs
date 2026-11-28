@@ -40,7 +40,7 @@ public class AudiobookTagHandler : IAudiobookTagHandler
     {
         var track = new Track(fileInfo.FullName);
 
-        if (!track.AudioFormat.Readable || track.AudioFormat.ID == -1)
+        if (!track.AudioFormat.Readable || track.AudioFormat.MainID == -1)
         {
             throw new UnsupportedFormatException($"{fileInfo.FullName} not readable by ATL");
         }
@@ -108,7 +108,7 @@ public class AudiobookTagHandler : IAudiobookTagHandler
 
         _logger.LogInformation("({audiobookFile}) Loaded track", audiobook.FileInfo.FullPath);
 
-        if (!track.AudioFormat.Readable || track.AudioFormat.ID == -1)
+        if (!track.AudioFormat.Readable || track.AudioFormat.MainID == -1)
         {
             throw new UnsupportedFormatException($"{audiobook.FileInfo.FullPath} not readable by ATL");
         }
