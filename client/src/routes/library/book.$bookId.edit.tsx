@@ -7,6 +7,9 @@ const bookEditSearchSchema = z.object({
   // the freshly-mounted BookEditForm opens that dialog itself instead of the view page trying to
   // drive it from outside the form.
   openSearch: z.boolean().optional(),
+  // Set by the view page's "Review Changes" link so the editor opens the pending-metadata review
+  // dialog itself instead of making the user click Review Changes a second time.
+  reviewPending: z.boolean().optional(),
 });
 
 // The edit route reuses the existing BookEditForm and its save/delete/refresh behavior (see
