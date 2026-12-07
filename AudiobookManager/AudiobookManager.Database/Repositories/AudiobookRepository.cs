@@ -644,6 +644,15 @@ public class AudiobookRepository : IAudiobookRepository
             .FirstOrDefaultAsync();
     }
 
+    public async Task<string?> GetAudiobookFilePathAsync(long id)
+    {
+        return await _db.Audiobooks
+            .AsNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => a.FileInfoFullPath)
+            .FirstOrDefaultAsync();
+    }
+
     /// <summary>
     /// Every owned book of one author reduced to (series value, series part, book name, id)
     /// keys - the author reconciliation's owned-book input. Spans the author's whole catalogue,

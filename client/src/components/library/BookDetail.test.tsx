@@ -16,6 +16,7 @@ vi.mock("@/services/api", () => ({
   browseApi: {
     getAudiobookDetail: vi.fn(),
     getCoverUrl: vi.fn((id: number) => `/api/browse/audiobooks/${id}/cover`),
+    getFileUrl: vi.fn((id: number) => `/api/browse/audiobooks/${id}/file`),
     getCoverThumbnailUrl: vi.fn((id: number) => `/api/browse/audiobooks/${id}/cover?size=128`),
   },
   audiobookApi: {
@@ -163,6 +164,25 @@ describe("BookDetail", () => {
 
     expect(screen.getByText("· part 1")).toBeInTheDocument();
     expect(screen.getByText(/An epic fantasy story\./)).toBeInTheDocument();
+  });
+
+  it("offers a download of the audiobook file in view mode", async () => {
+    renderWithProviders();
+    await screen.findByText(/Brandon Sanderson — The Way of Kings/);
+
+    const download = screen.getByRole("link", { name: /Download/ });
+    expect(download.getAttribute("href")).toBe(
+      `/api/browse/audiobooks/${sampleBookDetail.id}/file`,
+    );
+    expect(download).toHaveAttribute("download");
+  });
+
+  it("does not offer the download in edit mode", async () => {
+    renderWithProviders("/library/book/42/edit");
+    // The editor is the edit route's own content; wait for it so the absence check is not vacuous.
+    expect(await screen.findByDisplayValue("The Way of Kings")).toBeInTheDocument();
+
+    expect(screen.queryByRole("link", { name: /Download/ })).not.toBeInTheDocument();
   });
 
   it("keeps a minimum width on the header title so the action buttons wrap below it on mobile", async () => {

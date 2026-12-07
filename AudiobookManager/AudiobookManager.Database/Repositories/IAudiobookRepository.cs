@@ -128,6 +128,9 @@ public interface IAudiobookRepository
     Task<List<string>> GetSeriesNamesAsync();
     Task<string?> GetCoverFilePathAsync(long id);
 
+    /// <summary>Just the m4b's full path for one book (the download endpoint reads nothing else).</summary>
+    Task<string?> GetAudiobookFilePathAsync(long id);
+
     /// <summary>
     /// One page of the author's books that belong to no series, plus the full total.
     /// <paramref name="search"/> and <paramref name="filter"/> are the same accent-folded text

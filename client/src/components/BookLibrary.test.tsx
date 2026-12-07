@@ -12,6 +12,7 @@ vi.mock("@/services/api", () => ({
     getAudiobooks: vi.fn(),
     searchAudiobooks: vi.fn(),
     getCoverUrl: vi.fn((id: number) => `/api/browse/audiobooks/${id}/cover`),
+    getFileUrl: vi.fn((id: number) => `/api/browse/audiobooks/${id}/file`),
     getCoverThumbnailUrl: vi.fn((id: number) => `/api/browse/audiobooks/${id}/cover?size=128`),
     getAuthors: vi.fn().mockResolvedValue([]),
     getAudiobookDetail: vi.fn(),

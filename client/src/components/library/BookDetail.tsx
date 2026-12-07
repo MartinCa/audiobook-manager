@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   AlertTriangle,
   CheckCircle2,
+  Download,
   Image as ImageIcon,
   RefreshCw,
   Loader2,
@@ -464,6 +465,13 @@ export function BookDetail({ mode }: BookDetailProps) {
             >
               <Search className="mr-1.5 h-4 w-4" />
               Search Online Metadata
+            </LinkButton>
+          )}
+
+          {!isEditMode && (
+            <LinkButton variant="outline" render={<a href={browseApi.getFileUrl(id)} download />}>
+              <Download className="mr-1.5 h-4 w-4" />
+              Download
             </LinkButton>
           )}
 

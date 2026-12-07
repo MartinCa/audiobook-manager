@@ -1102,6 +1102,56 @@ public class BrowseController : ControllerBase
         return PhysicalFile(fullPath, mimeType, lastModified, entityTag, enableRangeProcessing: true);
     }
 
+    /// <summary>
+    /// Downloads the book's m4b. Addressed by id, so the client never supplies a path. Streamed with
+    /// range support (resume/seek) rather than buffered, and sent <c>private, no-cache</c> (the browser
+    /// revalidates on every use): the file is rewritten in place whenever the book is saved.
+    /// </summary>
+    /// <remarks>
+    /// Known, accepted limitation: this does not take the per-book save gate. A save rewrites the m4b's
+    /// tags in place, so a download that overlaps one can receive a partially rewritten file, and a
+    /// resumed download can stitch ranges from either side of a rewrite. Closing it would mean holding
+    /// the gate for the whole response stream, blocking saves of the book for the length of a large
+    /// download, and a 409 checked at the top of the action would not close it.
+    /// </remarks>
+    [HttpGet("audiobooks/{id}/file")]
+    public async Task<IActionResult> DownloadAudiobookFile(long id)
+    {
+        var filePath = await _audiobookRepo.GetAudiobookFilePathAsync(id);
+        if (string.IsNullOrEmpty(filePath))
+            return NotFound();
+
+        var fullPath = Path.GetFullPath(filePath);
+
+        // One FileInfo for the existence check, length and modified time, so a book relocated
+        // between separate stats cannot turn into a 500.
+        FileInfo info;
+        DateTimeOffset lastModified;
+        long length;
+        try
+        {
+            info = new FileInfo(fullPath);
+            if (!info.Exists)
+                return MissingFileProblem();
+            lastModified = new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero);
+            length = info.Length;
+        }
+        catch (IOException)
+        {
+            return MissingFileProblem();
+        }
+
+        var entityTag = new EntityTagHeaderValue($"\"{lastModified.ToUnixTimeMilliseconds():x}-{length:x}\"");
+
+        Response.Headers.CacheControl = "private, no-cache";
+        return PhysicalFile(fullPath, "audio/mp4", info.Name, lastModified, entityTag, enableRangeProcessing: true);
+    }
+
+    private ObjectResult MissingFileProblem() => Problem(
+        title: "Audiobook file not found",
+        detail: "The audiobook's file is missing from disk. Run a library consistency check.",
+        statusCode: StatusCodes.Status404NotFound);
+
     // The series name is a query parameter, not a path segment - see the note on SeriesController
     // for why a free-text m4b tag cannot be addressed in a path.
     [HttpGet("series")]
