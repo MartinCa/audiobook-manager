@@ -6795,6 +6795,7 @@ export interface components {
             sourceNames?: string[] | null;
             results?: components["schemas"]["PendingRefreshSnapshotDto"][] | null;
             qualifiers?: string[] | null;
+            hasPendingRefresh?: boolean;
         };
         PendingOnlineMatchPageDto: {
             items?: components["schemas"]["PendingOnlineMatchListItemDto"][] | null;

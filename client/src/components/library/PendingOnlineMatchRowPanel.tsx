@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SourceTabbedResults } from "@/components/SourceTabbedResults";
 import { pendingOnlineMatchApi } from "@/services/api";
@@ -29,7 +30,8 @@ export interface PendingOnlineMatchRowPanelProps {
  * pending metadata-refresh review/apply flow (the book's own "Refresh Now" review banner) rather
  * than saving anything directly here - this row's job is choosing, not applying. The server runs
  * that in the background and answers right away, so the panel only waits for the request to be
- * accepted.
+ * accepted. A book that already has a pending metadata review gets a warning above the results:
+ * selecting a match replaces that review.
  */
 export function PendingOnlineMatchRowPanel({ item, start }: PendingOnlineMatchRowPanelProps) {
   const [selectingIndex, setSelectingIndex] = useState<number | null>(null);
@@ -58,22 +60,34 @@ export function PendingOnlineMatchRowPanel({ item, start }: PendingOnlineMatchRo
   }
 
   return (
-    <SourceTabbedResults
-      results={results}
-      sources={item.sourceNames}
-      renderActions={(_result, idx) => (
-        <Button
-          disabled={selectingIndex !== null}
-          onClick={() => {
-            void handleSelect(idx);
-          }}
-          className="min-w-0 flex-1 sm:w-auto sm:flex-none"
-        >
-          {selectingIndex === idx ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
-          Select this match
-        </Button>
+    <div className="space-y-3">
+      {item.hasPendingRefresh && (
+        <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>This book already has pending metadata changes</AlertTitle>
+          <AlertDescription>
+            Selecting a match replaces them. The changes awaiting review on the book are discarded,
+            and only what this match would change is kept.
+          </AlertDescription>
+        </Alert>
       )}
-    />
+      <SourceTabbedResults
+        results={results}
+        sources={item.sourceNames}
+        renderActions={(_result, idx) => (
+          <Button
+            disabled={selectingIndex !== null}
+            onClick={() => {
+              void handleSelect(idx);
+            }}
+            className="min-w-0 flex-1 sm:w-auto sm:flex-none"
+          >
+            {selectingIndex === idx ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
+            Select this match
+          </Button>
+        )}
+      />
+    </div>
   );
 }
 

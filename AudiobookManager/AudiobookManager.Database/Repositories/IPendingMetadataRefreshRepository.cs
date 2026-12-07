@@ -61,6 +61,12 @@ public interface IPendingMetadataRefreshRepository
     /// </summary>
     Task UpdatePayloadAndChangedFieldsAsync(long audiobookId, string payloadJson, string changedFieldsJson);
 
+    /// <summary>
+    /// Which of the given books hold a pending snapshot - ids only, no payload - for flagging a
+    /// page of rows that a new snapshot would replace.
+    /// </summary>
+    Task<HashSet<long>> GetAudiobookIdsWithPendingAsync(IReadOnlyCollection<long> audiobookIds);
+
     /// <summary>The pending rows for the given books (no book graph included), for a bulk apply.</summary>
     Task<List<PendingMetadataRefresh>> GetByAudiobookIdsAsync(IReadOnlyCollection<long> audiobookIds);
 

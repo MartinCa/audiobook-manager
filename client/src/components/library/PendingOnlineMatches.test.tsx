@@ -37,6 +37,7 @@ function pendingItem(
     authors: ["Brandon Sanderson"],
     searchedAt: "2026-01-01T00:00:00Z",
     sourceNames: ["Audible"],
+    hasPendingRefresh: false,
     results: [
       {
         url: "https://www.audible.com/pd/1",
@@ -93,6 +94,21 @@ describe("PendingOnlineMatches", () => {
     expect(screen.getByText(/Brandon Sanderson/)).toBeInTheDocument();
     expect(screen.getByText("Audible")).toBeInTheDocument();
     expect(screen.getByText("Pending (1)")).toBeInTheDocument();
+  });
+
+  it("flags a pending row whose book already has pending metadata changes", async () => {
+    vi.mocked(pendingOnlineMatchApi.getPendingPage).mockResolvedValue({
+      items: [
+        pendingItem({ audiobookId: 1, hasPendingRefresh: true }),
+        pendingItem({ audiobookId: 2, bookName: "Words of Radiance", hasPendingRefresh: false }),
+      ],
+      total: 2,
+    });
+
+    renderPage();
+
+    expect(await screen.findByText(/Words of Radiance/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Has pending metadata changes/)).toHaveLength(1);
   });
 
   it("keeps View and Reject together in one actions wrapper that collapses from sm: up", async () => {

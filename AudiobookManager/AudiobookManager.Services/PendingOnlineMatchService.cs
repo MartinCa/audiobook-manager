@@ -8,6 +8,7 @@ public class PendingOnlineMatchService : IPendingOnlineMatchService
 {
     private readonly IAudiobookRepository _audiobookRepository;
     private readonly IPendingOnlineMatchRepository _repository;
+    private readonly IPendingMetadataRefreshRepository _pendingRefreshRepository;
     private readonly IScrapingService _scrapingService;
     private readonly IMetadataRefreshService _metadataRefreshService;
     private readonly ISettingsService _settingsService;
@@ -16,6 +17,7 @@ public class PendingOnlineMatchService : IPendingOnlineMatchService
     public PendingOnlineMatchService(
         IAudiobookRepository audiobookRepository,
         IPendingOnlineMatchRepository repository,
+        IPendingMetadataRefreshRepository pendingRefreshRepository,
         IScrapingService scrapingService,
         IMetadataRefreshService metadataRefreshService,
         ISettingsService settingsService,
@@ -23,6 +25,7 @@ public class PendingOnlineMatchService : IPendingOnlineMatchService
     {
         _audiobookRepository = audiobookRepository;
         _repository = repository;
+        _pendingRefreshRepository = pendingRefreshRepository;
         _scrapingService = scrapingService;
         _metadataRefreshService = metadataRefreshService;
         _settingsService = settingsService;
@@ -131,6 +134,9 @@ public class PendingOnlineMatchService : IPendingOnlineMatchService
 
     public Task<bool> DismissAsync(long audiobookId) =>
         _repository.DeleteByAudiobookIdAsync(audiobookId);
+
+    public Task<HashSet<long>> GetAudiobookIdsWithPendingRefreshAsync(IReadOnlyCollection<long> audiobookIds) =>
+        _pendingRefreshRepository.GetAudiobookIdsWithPendingAsync(audiobookIds);
 
     public Task<(List<PendingOnlineMatch> Items, int Total)> GetPageAsync(
         PendingOnlineMatchStatus status, int page, int pageSize) =>

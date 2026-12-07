@@ -48,6 +48,8 @@ public class PendingOnlineMatchControllerTests
         mockScope.Setup(s => s.ServiceProvider).Returns(mockServiceProvider.Object);
         _serviceScopeFactory.Setup(f => f.CreateScope()).Returns(mockScope.Object);
 
+        _service.Setup(s => s.GetAudiobookIdsWithPendingRefreshAsync(It.IsAny<IReadOnlyCollection<long>>()))
+            .ReturnsAsync(new HashSet<long>());
         _settingsService = new Mock<ISettingsService>();
         _settingsService.Setup(s => s.GetMetadataSourceOrder()).ReturnsAsync(Array.Empty<string>());
 
@@ -419,6 +421,35 @@ public class PendingOnlineMatchControllerTests
         Assert.AreEqual(1, dto.Items[0].AudiobookId);
     }
 
+    [TestMethod]
+    public async Task GetPending_FlagsOnlyBooksThatAlreadyHaveAPendingRefresh()
+    {
+        PendingOnlineMatch RowFor(long id) => new()
+        {
+            AudiobookId = id,
+            Audiobook = new Database.Models.Audiobook(
+                id, $"Book {id}", null, null, null, 2024,
+                null, null, null, null, null, null, null, null, null,
+                $"/library/{id}.m4b", $"{id}.m4b", 1000),
+            SearchedAt = DateTime.UtcNow,
+            Status = PendingOnlineMatchStatus.Pending,
+            SourceNamesJson = "[\"Audible\"]",
+            ResultsJson = "{\"version\":1,\"results\":[]}",
+        };
+        _service.Setup(s => s.GetPageAsync(PendingOnlineMatchStatus.Pending, 0, 50))
+            .ReturnsAsync((new List<PendingOnlineMatch> { RowFor(1), RowFor(2) }, 2));
+        _service.Setup(s => s.GetAudiobookIdsWithPendingRefreshAsync(
+                It.Is<IReadOnlyCollection<long>>(ids => ids.SequenceEqual(new long[] { 1, 2 }))))
+            .ReturnsAsync(new HashSet<long> { 2 });
+
+        var result = await _controller.GetPending();
+
+        var dto = (result.Result as OkObjectResult)?.Value as PendingOnlineMatchPageDto;
+        Assert.IsNotNull(dto);
+        Assert.IsFalse(dto.Items[0].HasPendingRefresh);
+        Assert.IsTrue(dto.Items[1].HasPendingRefresh);
+    }
+
     // Regression test: a row stored the sources in the order they were searched in, so the badges
     // and tabs came out in a different order per row. They follow the saved order now, while the
     // results keep their stored order (a candidate is selected by its position there).
@@ -447,6 +478,18 @@ public class PendingOnlineMatchControllerTests
         var dto = (result.Result as OkObjectResult)?.Value as PendingOnlineMatchPageDto;
         Assert.IsNotNull(dto);
         CollectionAssert.AreEqual(new[] { "Hardcover", "Audible", "Goodreads" }, dto.Items[0].SourceNames.ToList());
+    }
+
+    [TestMethod]
+    public async Task GetFailed_DoesNotLookUpPendingRefreshes()
+    {
+        _service.Setup(s => s.GetPageAsync(PendingOnlineMatchStatus.Rejected, 0, 50))
+            .ReturnsAsync((new List<PendingOnlineMatch>(), 0));
+
+        await _controller.GetFailed();
+
+        _service.Verify(
+            s => s.GetAudiobookIdsWithPendingRefreshAsync(It.IsAny<IReadOnlyCollection<long>>()), Times.Never);
     }
 
     [TestMethod]
