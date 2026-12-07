@@ -45,6 +45,12 @@ public interface IPendingOnlineMatchService
     /// <summary>Deletes a book's row outright - the Failed/Rejected list's "Dismiss". Returns false if it had none.</summary>
     Task<bool> DismissAsync(long audiobookId);
 
+    /// <summary>
+    /// Which of the given books already hold a pending metadata-refresh snapshot. Selecting a
+    /// candidate for one of them replaces that snapshot (or settles it), so the list warns first.
+    /// </summary>
+    Task<HashSet<long>> GetAudiobookIdsWithPendingRefreshAsync(IReadOnlyCollection<long> audiobookIds);
+
     Task<(List<PendingOnlineMatch> Items, int Total)> GetPageAsync(
         PendingOnlineMatchStatus status, int page, int pageSize);
 }

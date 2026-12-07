@@ -261,6 +261,11 @@ export function PendingOnlineMatches() {
                           <BookQualifierBadges qualifiers={item.qualifiers} className="ml-2" />
                         </div>
                         <OperationOutcomeMessage outcome={outcome} />
+                        {item.hasPendingRefresh && !gone && (
+                          <Badge variant="outline" className="mt-1 text-[10px]">
+                            Has pending metadata changes — selecting a match replaces them
+                          </Badge>
+                        )}
                         <div className="text-muted-foreground mt-0.5 text-xs">
                           {/* The timestamp is dropped on phones: it wraps the title column away. */}
                           <span className="max-sm:hidden">

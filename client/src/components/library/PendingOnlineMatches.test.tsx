@@ -37,6 +37,7 @@ function pendingItem(
     authors: ["Brandon Sanderson"],
     searchedAt: "2026-01-01T00:00:00Z",
     sourceNames: ["Audible"],
+    hasPendingRefresh: false,
     results: [
       {
         url: "https://www.audible.com/pd/1",

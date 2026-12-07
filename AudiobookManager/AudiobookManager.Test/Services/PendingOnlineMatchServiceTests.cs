@@ -13,6 +13,7 @@ public class PendingOnlineMatchServiceTests
 {
     private readonly Mock<IAudiobookRepository> _audiobookRepository = new();
     private readonly Mock<IPendingOnlineMatchRepository> _repository = new();
+    private readonly Mock<IPendingMetadataRefreshRepository> _pendingRefreshRepository = new();
     private readonly Mock<IScrapingService> _scrapingService = new();
     private readonly Mock<IMetadataRefreshService> _metadataRefreshService = new();
     private readonly Mock<ISettingsService> _settingsService = new();
@@ -27,6 +28,7 @@ public class PendingOnlineMatchServiceTests
         new(
             _audiobookRepository.Object,
             _repository.Object,
+            _pendingRefreshRepository.Object,
             _scrapingService.Object,
             _metadataRefreshService.Object,
             _settingsService.Object,
@@ -43,6 +45,18 @@ public class PendingOnlineMatchServiceTests
     }
 
     private static readonly Func<int, int, int, int, Task> NoopProgress = (_, _, _, _) => Task.CompletedTask;
+
+    [TestMethod]
+    public async Task GetAudiobookIdsWithPendingRefreshAsync_DelegatesToThePendingRefreshRepository()
+    {
+        var ids = new long[] { 1, 2, 3 };
+        _pendingRefreshRepository.Setup(r => r.GetAudiobookIdsWithPendingAsync(ids))
+            .ReturnsAsync(new HashSet<long> { 2 });
+
+        var result = await CreateService().GetAudiobookIdsWithPendingRefreshAsync(ids);
+
+        CollectionAssert.AreEquivalent(new long[] { 2 }, result.ToList());
+    }
 
     #region SearchSelectedAsync
 

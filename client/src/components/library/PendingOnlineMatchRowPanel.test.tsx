@@ -25,6 +25,7 @@ const baseItem: PendingOnlineMatchListItem = {
   authors: ["Brandon Sanderson"],
   searchedAt: "2026-01-01T00:00:00Z",
   sourceNames: ["Audible"],
+  hasPendingRefresh: false,
   results: [
     {
       url: "https://www.audible.com/pd/1",
@@ -55,6 +56,19 @@ function renderPanel(item: PendingOnlineMatchListItem = baseItem) {
 describe("PendingOnlineMatchRowPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("warns that selecting a match replaces the book's existing pending metadata changes", () => {
+    renderPanel({ ...baseItem, hasPendingRefresh: true });
+
+    expect(screen.getByText(/already has pending metadata changes/i)).toBeInTheDocument();
+    expect(screen.getByText(/selecting a match replaces them/i)).toBeInTheDocument();
+  });
+
+  it("shows no warning when the book has no pending metadata changes", () => {
+    renderPanel();
+
+    expect(screen.queryByText(/already has pending metadata changes/i)).not.toBeInTheDocument();
   });
 
   it("groups candidates into one tab per source with its count, showing the first source's card", () => {

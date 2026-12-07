@@ -134,8 +134,11 @@ public class PendingOnlineMatchController : ControllerBase
         // client selects a candidate by its position in that list.
         var sourceOrder = await _settingsService.GetMetadataSourceOrder();
 
+        var withPendingRefresh = await _service.GetAudiobookIdsWithPendingRefreshAsync(
+            items.Select(i => i.AudiobookId).ToList());
+
         return Ok(new PendingOnlineMatchPageDto(
-            items.Select(i => ToListItemDto(i, sourceOrder)).ToList(),
+            items.Select(i => ToListItemDto(i, sourceOrder, withPendingRefresh.Contains(i.AudiobookId))).ToList(),
             total));
     }
 
@@ -227,7 +230,8 @@ public class PendingOnlineMatchController : ControllerBase
         return Ok();
     }
 
-    private static PendingOnlineMatchListItemDto ToListItemDto(PendingOnlineMatch row, IReadOnlyList<string> sourceOrder) => new(
+    private static PendingOnlineMatchListItemDto ToListItemDto(
+        PendingOnlineMatch row, IReadOnlyList<string> sourceOrder, bool hasPendingRefresh) => new(
         row.AudiobookId,
         row.Audiobook.BookName,
         row.Audiobook.Authors.Select(a => a.Name).ToList(),
@@ -262,5 +266,6 @@ public class PendingOnlineMatchController : ControllerBase
                 s.HasGenres,
                 s.MainAuthor))
             .ToList(),
-        QualifierColumn.Parse(row.Audiobook.Qualifiers));
+        QualifierColumn.Parse(row.Audiobook.Qualifiers),
+        hasPendingRefresh);
 }

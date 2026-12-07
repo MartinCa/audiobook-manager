@@ -101,6 +101,21 @@ public class PendingMetadataRefreshRepository : IPendingMetadataRefreshRepositor
             .Select(p => new PendingRefreshFieldsRow(p.AudiobookId, p.FetchedAt, p.ChangedFieldsJson, p.SourceName))
             .ToListAsync();
 
+    public async Task<HashSet<long>> GetAudiobookIdsWithPendingAsync(IReadOnlyCollection<long> audiobookIds)
+    {
+        if (audiobookIds.Count == 0)
+        {
+            return new HashSet<long>();
+        }
+
+        var ids = await _db.PendingMetadataRefreshes
+            .AsNoTracking()
+            .Where(p => audiobookIds.Contains(p.AudiobookId))
+            .Select(p => p.AudiobookId)
+            .ToListAsync();
+        return ids.ToHashSet();
+    }
+
     public Task<List<PendingMetadataRefresh>> GetByAudiobookIdsAsync(IReadOnlyCollection<long> audiobookIds)
     {
         if (audiobookIds.Count == 0)
