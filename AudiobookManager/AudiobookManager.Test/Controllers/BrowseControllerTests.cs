@@ -1803,6 +1803,56 @@ public class BrowseControllerTests
         Assert.AreEqual("Not in any queue", options.BookQueueStates[0].Label);
     }
 
+    // --- audiobook file download ------------------------------------------------------------
+
+    [TestMethod]
+    public async Task DownloadAudiobookFile_ServesTheM4bAsADownloadWithRangeSupport()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"book-{Guid.NewGuid():N}.m4b");
+        File.WriteAllBytes(path, new byte[] { 1, 2, 3 });
+        try
+        {
+            _audiobookRepo.Setup(r => r.GetFileFullPathAsync(7)).ReturnsAsync(path);
+
+            var result = await _controller.DownloadAudiobookFile(7);
+
+            var file = result as PhysicalFileResult;
+            Assert.IsNotNull(file);
+            Assert.AreEqual(path, file.FileName);
+            Assert.AreEqual("audio/mp4", file.ContentType);
+            Assert.AreEqual(Path.GetFileName(path), file.FileDownloadName);
+            Assert.IsTrue(file.EnableRangeProcessing);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [TestMethod]
+    public async Task DownloadAudiobookFile_UnknownBook_ReturnsNotFound()
+    {
+        _audiobookRepo.Setup(r => r.GetFileFullPathAsync(7)).ReturnsAsync((string?)null);
+
+        var result = await _controller.DownloadAudiobookFile(7);
+
+        Assert.IsInstanceOfType<NotFoundResult>(result);
+    }
+
+    [TestMethod]
+    public async Task DownloadAudiobookFile_FileMissingOnDisk_Returns404Problem()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}.m4b");
+        _audiobookRepo.Setup(r => r.GetFileFullPathAsync(7)).ReturnsAsync(path);
+
+        var result = await _controller.DownloadAudiobookFile(7);
+
+        var obj = result as ObjectResult;
+        Assert.IsNotNull(obj);
+        Assert.AreEqual(404, obj.StatusCode);
+        Assert.IsInstanceOfType<ProblemDetails>(obj.Value);
+    }
+
     // --- cover thumbnails -------------------------------------------------------------------
 
     private string WriteTempCover()

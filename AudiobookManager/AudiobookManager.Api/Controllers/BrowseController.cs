@@ -1102,6 +1102,33 @@ public class BrowseController : ControllerBase
         return PhysicalFile(fullPath, mimeType, lastModified, entityTag, enableRangeProcessing: true);
     }
 
+    /// <summary>
+    /// Downloads the book's m4b. Addressed by id, so the client never supplies a path. Streamed with
+    /// range support (resume/seek) rather than buffered, and never cached: the file is rewritten in
+    /// place whenever the book is saved.
+    /// </summary>
+    [HttpGet("audiobooks/{id}/file")]
+    public async Task<IActionResult> DownloadAudiobookFile(long id)
+    {
+        var filePath = await _audiobookRepo.GetFileFullPathAsync(id);
+        if (string.IsNullOrEmpty(filePath))
+            return NotFound();
+
+        var fullPath = Path.GetFullPath(filePath);
+        if (!System.IO.File.Exists(fullPath))
+            return Problem(
+                title: "Audiobook file not found",
+                detail: "The audiobook's file is missing from disk. Run a library consistency check.",
+                statusCode: StatusCodes.Status404NotFound);
+
+        var lastModified = new DateTimeOffset(System.IO.File.GetLastWriteTimeUtc(fullPath), TimeSpan.Zero);
+        var length = new FileInfo(fullPath).Length;
+        var entityTag = new EntityTagHeaderValue($"\"{lastModified.ToUnixTimeMilliseconds():x}-{length:x}\"");
+
+        Response.Headers.CacheControl = "private, no-cache";
+        return PhysicalFile(fullPath, "audio/mp4", Path.GetFileName(fullPath), lastModified, entityTag, enableRangeProcessing: true);
+    }
+
     // The series name is a query parameter, not a path segment - see the note on SeriesController
     // for why a free-text m4b tag cannot be addressed in a path.
     [HttpGet("series")]
