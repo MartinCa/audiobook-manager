@@ -1812,7 +1812,7 @@ public class BrowseControllerTests
         File.WriteAllBytes(path, new byte[] { 1, 2, 3 });
         try
         {
-            _audiobookRepo.Setup(r => r.GetFileFullPathAsync(7)).ReturnsAsync(path);
+            _audiobookRepo.Setup(r => r.GetAudiobookFilePathAsync(7)).ReturnsAsync(path);
 
             var result = await _controller.DownloadAudiobookFile(7);
 
@@ -1832,7 +1832,7 @@ public class BrowseControllerTests
     [TestMethod]
     public async Task DownloadAudiobookFile_UnknownBook_ReturnsNotFound()
     {
-        _audiobookRepo.Setup(r => r.GetFileFullPathAsync(7)).ReturnsAsync((string?)null);
+        _audiobookRepo.Setup(r => r.GetAudiobookFilePathAsync(7)).ReturnsAsync((string?)null);
 
         var result = await _controller.DownloadAudiobookFile(7);
 
@@ -1843,7 +1843,7 @@ public class BrowseControllerTests
     public async Task DownloadAudiobookFile_FileMissingOnDisk_Returns404Problem()
     {
         var path = Path.Combine(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}.m4b");
-        _audiobookRepo.Setup(r => r.GetFileFullPathAsync(7)).ReturnsAsync(path);
+        _audiobookRepo.Setup(r => r.GetAudiobookFilePathAsync(7)).ReturnsAsync(path);
 
         var result = await _controller.DownloadAudiobookFile(7);
 

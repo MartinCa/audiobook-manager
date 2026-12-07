@@ -644,7 +644,7 @@ public class AudiobookRepository : IAudiobookRepository
             .FirstOrDefaultAsync();
     }
 
-    public async Task<string?> GetFileFullPathAsync(long id)
+    public async Task<string?> GetAudiobookFilePathAsync(long id)
     {
         return await _db.Audiobooks
             .AsNoTracking()
