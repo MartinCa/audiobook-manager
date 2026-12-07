@@ -262,7 +262,10 @@ export function PendingOnlineMatches() {
                         </div>
                         <OperationOutcomeMessage outcome={outcome} />
                         {item.hasPendingRefresh && !gone && (
-                          <Badge variant="outline" className="mt-1 text-[10px]">
+                          <Badge
+                            variant="outline"
+                            className="mt-1 h-auto max-w-full text-[10px] whitespace-normal"
+                          >
                             Has pending metadata changes — selecting a match replaces them
                           </Badge>
                         )}

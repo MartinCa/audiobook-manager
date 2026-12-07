@@ -134,8 +134,11 @@ public class PendingOnlineMatchController : ControllerBase
         // client selects a candidate by its position in that list.
         var sourceOrder = await _settingsService.GetMetadataSourceOrder();
 
-        var withPendingRefresh = await _service.GetAudiobookIdsWithPendingRefreshAsync(
-            items.Select(i => i.AudiobookId).ToList());
+        // Only the Pending list has a select action the flag warns about, so the Failed/Rejected
+        // list skips the lookup.
+        var withPendingRefresh = status == PendingOnlineMatchStatus.Pending
+            ? await _service.GetAudiobookIdsWithPendingRefreshAsync(items.Select(i => i.AudiobookId).ToList())
+            : new HashSet<long>();
 
         return Ok(new PendingOnlineMatchPageDto(
             items.Select(i => ToListItemDto(i, sourceOrder, withPendingRefresh.Contains(i.AudiobookId))).ToList(),

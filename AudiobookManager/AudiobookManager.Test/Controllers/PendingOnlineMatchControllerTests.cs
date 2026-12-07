@@ -481,6 +481,18 @@ public class PendingOnlineMatchControllerTests
     }
 
     [TestMethod]
+    public async Task GetFailed_DoesNotLookUpPendingRefreshes()
+    {
+        _service.Setup(s => s.GetPageAsync(PendingOnlineMatchStatus.Rejected, 0, 50))
+            .ReturnsAsync((new List<PendingOnlineMatch>(), 0));
+
+        await _controller.GetFailed();
+
+        _service.Verify(
+            s => s.GetAudiobookIdsWithPendingRefreshAsync(It.IsAny<IReadOnlyCollection<long>>()), Times.Never);
+    }
+
+    [TestMethod]
     public async Task GetFailed_Valid_QueriesTheServiceWithRejectedStatus()
     {
         _service.Setup(s => s.GetPageAsync(PendingOnlineMatchStatus.Rejected, 0, 50))
