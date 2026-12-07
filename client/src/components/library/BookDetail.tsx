@@ -81,7 +81,7 @@ export function BookDetail({ mode }: BookDetailProps) {
   // Only the edit route declares this search param; `strict: false` reads whatever the currently
   // matched route validated instead of requiring this component to be mounted under one specific
   // route (BookDetail backs both /library/book/$bookId and its /edit sibling).
-  const { openSearch } = useSearch({ strict: false });
+  const { openSearch, reviewPending } = useSearch({ strict: false });
   // Armed in proceedSave when the saved object carries the autoSavedFromSearch marker (a "Search
   // Online Metadata" apply with the opt-out toggle left off) and the queue call actually
   // succeeded — tells the AudiobookSaveComplete handler below to route back to the view page once
@@ -99,7 +99,8 @@ export function BookDetail({ mode }: BookDetailProps) {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [pendingOpen, setPendingOpen] = useState(false);
+  // Opens the review dialog on mount when the view page's "Review Changes" link brought us here.
+  const [pendingOpen, setPendingOpen] = useState(reviewPending === true);
   const [pendingApplied, setPendingApplied] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
 
@@ -517,6 +518,7 @@ export function BookDetail({ mode }: BookDetailProps) {
               <Link
                 to="/library/book/$bookId/edit"
                 params={{ bookId }}
+                search={{ reviewPending: true }}
                 className={cn(buttonVariants({ size: "sm" }))}
               >
                 Review Changes
