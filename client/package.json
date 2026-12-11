@@ -33,7 +33,7 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@babel/types": "8.1.5",
+    "@babel/types": "8.1.6",
     "@martinrun/frontend-config": "0.3.6",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-plugin": "1.170.1",
