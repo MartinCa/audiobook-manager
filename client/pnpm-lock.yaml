@@ -199,7 +199,7 @@ importers:
         version: 0.9.0
       '@hookform/resolvers':
         specifier: ^7.0.0
-        version: 7.0.29(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+        version: 7.0.34(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
       '@microsoft/signalr':
         specifier: ^10.0.11
         version: 10.0.11
@@ -576,8 +576,8 @@ packages:
       '@marko/runtime-tags':
         optional: true
 
-  '@hookform/resolvers@7.0.29':
-    resolution: {integrity: sha512-KEN4TeWiDHMLP/cQpMFgzV5RtR2zbzanbhQJufNsB9Dmp/RlgfEt4Jr6y/T+TpZniV3ovsScsEBzOzhI0VIH7w==}
+  '@hookform/resolvers@7.0.34':
+    resolution: {integrity: sha512-Tuf8AIrc51U1FfxEaF2gtiIYHvZiYA3PM1sjixDqxfs2zCOIvjPLtKKuWBwAvif5NaJsrKjctI0JEwn2XeN08g==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
       '@vinejs/vine': ^2.0.0 || ^3.0.0 || ^4.0.0
@@ -3226,7 +3226,7 @@ snapshots:
 
   '@formkit/drag-and-drop@0.9.0': {}
 
-  '@hookform/resolvers@7.0.29(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
+  '@hookform/resolvers@7.0.34(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.94.0(@types/react@19.3.4)(react@19.3.1)
